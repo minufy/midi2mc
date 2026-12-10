@@ -1,16 +1,18 @@
 import shutil
 import os
+from pathlib import Path
 import sys
 import pretty_midi
 from litemapy import Region, BlockState
 
 input_folder = sys.argv[1]
-output_filename = os.path.basename(input_folder)
+output_filename = Path(input_folder).name
 
 destination_folder = "C:\\Users\\gulim\\AppData\\Roaming\\ModrinthApp\\profiles\\Fabric 26.3\\schematics"
 
 base_bpm = 150
 sec_per_beat = 60/base_bpm
+repeater_delay = 2
 
 def load_midi_file(midi_filename):
     midi_data = pretty_midi.PrettyMIDI(os.path.join(input_folder, midi_filename))
@@ -18,9 +20,9 @@ def load_midi_file(midi_filename):
     length = 0
     for instrument in midi_data.instruments:
         for note in instrument.notes:
-            length = max(length, note.end)
+            length = max(length, note.end/repeater_delay)
             pitch = min(max(note.pitch-54, 0), 24)
-            notes[round(note.start/sec_per_beat*4)] = str(pitch)
+            notes[round(note.start/sec_per_beat*4/repeater_delay)] = str(pitch)
     return notes, length
 
 def get_block_count(midi_filename):
@@ -35,7 +37,7 @@ def convert(midi_filename, block_count, reg, row):
             reg[i*2+1, 0, row*2] = BlockState("minecraft:note_block", note=notes[i])
         else:
             reg[i*2+1, 0, row*2] = BlockState("minecraft:grass_block")
-        reg[i*2, 0, row*2] = BlockState("minecraft:repeater", facing="west")
+        reg[i*2, 0, row*2] = BlockState("minecraft:repeater", facing="west", delay=str(repeater_delay))
 
 
 if __name__ == "__main__":
