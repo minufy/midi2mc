@@ -4,16 +4,16 @@ import sys
 import pretty_midi
 from litemapy import Region, BlockState
 
-base_folder = "midis"
+input_folder = sys.argv[1]
+output_filename = os.path.basename(input_folder)
+
 destination_folder = "C:\\Users\\gulim\\AppData\\Roaming\\ModrinthApp\\profiles\\Fabric 26.3\\schematics"
 
 base_bpm = 150
 sec_per_beat = 60/base_bpm
 
-output_filename = sys.argv[1]
-
 def load_midi_file(midi_filename):
-    midi_data = pretty_midi.PrettyMIDI(os.path.join(base_folder, midi_filename))
+    midi_data = pretty_midi.PrettyMIDI(os.path.join(input_folder, midi_filename))
     notes = {}
     length = 0
     for instrument in midi_data.instruments:
@@ -40,13 +40,13 @@ def convert(midi_filename, block_count, reg, row):
 
 if __name__ == "__main__":
     max_block_count = 0
-    for filename in os.listdir(base_folder):
+    for filename in os.listdir(input_folder):
         max_block_count = max(max_block_count, get_block_count(filename))
 
-    rows = len(os.listdir(base_folder))
+    rows = len(os.listdir(input_folder))
     reg = Region(0, 0, 0, max_block_count*2, 1, rows*2)
 
-    for i, filename in enumerate(os.listdir(base_folder)):
+    for i, filename in enumerate(os.listdir(input_folder)):
         convert(filename, max_block_count, reg, i)
 
     litematic_filename = output_filename+".litematic"
